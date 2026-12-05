@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import os
 import secrets
 import time
 from urllib.error import URLError
@@ -17,7 +18,16 @@ app.config.from_mapping(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
 )
-app.config.from_pyfile("config.py")
+app.config.from_pyfile("config.py", silent=True)
+for setting in ("SECRET_KEY", "YANDEX_CLIENT_ID", "YANDEX_CLIENT_SECRET", "YANDEX_REDIRECT_URI"):
+    if setting in os.environ:
+        app.config[setting] = os.environ[setting]
+
+if os.environ.get("RENDER") == "true":
+    app.config["SESSION_COOKIE_SECURE"] = True
+
+if not app.config.get("SECRET_KEY"):
+    raise RuntimeError("Set SECRET_KEY in the environment or instance/config.py")
 
 
 @app.route("/")
