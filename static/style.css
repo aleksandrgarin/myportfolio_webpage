@@ -83,11 +83,123 @@ header nav > a {
   text-decoration: underline;
 }
 
+.hero-magic {
+  margin-top: 28px;
+}
+
+.hero-content .magic-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  border: 1px solid var(--accent-color);
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--text-color);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-content .magic-link:hover {
+  text-decoration: none;
+  background-color: var(--accent-color);
+  color: var(--bg-color);
+}
+
+.magic-link:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-content .magic-link {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar-collapse {
+    padding-top: 20px;
+  }
+
+  .navbar-nav {
+    gap: 10px;
+  }
+}
+
 .hero-image img {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
   border-radius: 12px;
+}
+
+/* ===== Authorization ===== */
+
+.auth-page {
+  display: grid;
+  min-height: 100svh;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 32px 20px;
+}
+
+.auth-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background-color: var(--section-bg);
+}
+
+.auth-card h1 {
+  margin: 0 0 20px;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.auth-card p {
+  color: var(--secondary-text);
+}
+
+.yandex-login {
+  display: block;
+  margin: 28px 0 20px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: #252525;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.yandex-login:hover {
+  background: #444;
+}
+
+.auth-back,
+.auth-logout {
+  color: var(--text-color);
+  text-underline-offset: 4px;
+}
+
+.auth-logout {
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-card .auth-error {
+  color: #842d39;
 }
 
 /* ===== About ===== */
@@ -471,14 +583,6 @@ header nav > a {
 }
 
 @media (max-width: 767px) {
-  .navbar-collapse {
-    padding-top: 20px;
-  }
-
-  .navbar-nav {
-    gap: 10px;
-  }
-
   .hero {
     padding: 60px 0;
   }

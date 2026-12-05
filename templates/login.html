@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход в секрет — Александр Гарин</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <div class="auth-card">
+        <h1>Секрет</h1>
+        <p>Войдите через Яндекс, чтобы заглянуть по ту сторону.</p>
+        {% if error %}
+          <p class="auth-error" role="alert">{{ error }}</p>
+        {% endif %}
+        <a class="yandex-login" href="{{ url_for('yandex_login') }}">Войти с Яндекс ID</a>
+        <a class="auth-back" href="{{ url_for('home') }}">Вернуться в портфолио</a>
+      </div>
+    </main>
+  </body>
+</html>
