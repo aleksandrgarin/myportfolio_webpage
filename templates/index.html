@@ -11,10 +11,8 @@
     />
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
-    {% block extra_head %}{% endblock %}
   </head>
   <body>
-    {% block header %}
     <header>
       <nav class="navbar navbar-expand-md py-4">
         <div class="container">
@@ -51,7 +49,6 @@
         </div>
       </nav>
     </header>
-    {% endblock %}
 
     <main>
       <section id="home" class="hero">
@@ -80,7 +77,6 @@
                     <path d="M3 8h10M9 4l4 4-4 4" />
                   </svg>
                 </a>
-                {% block secret_link %}
                 <div class="hero-magic">
                   <a class="magic-link" href="{{ url_for('magic') }}">
                     Секрет
@@ -91,7 +87,6 @@
                     </svg>
                   </a>
                 </div>
-                {% endblock %}
               </div>
             </div>
 
