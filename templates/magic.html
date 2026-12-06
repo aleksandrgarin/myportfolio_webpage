@@ -34,6 +34,7 @@
           </button>
         </div>
         <h1><img src="{{ url_for('static', filename='assets/dom-logo.svg') }}" width="450" height="140" alt="DOM"></h1>
+        <p class="rotate-hint">Удобнее играть горизонтально</p>
         <button id="start-game" type="button">Начать игру</button>
       </section>
       <div id="game" hidden>
@@ -50,15 +51,17 @@
         <canvas id="range" width="320" height="180" tabindex="0" aria-label="DOM — игра от первого лица" aria-describedby="range-help"></canvas>
         <output id="ammo" aria-label="Оружие и патроны" aria-live="off"><span id="weapon-label"></span><strong id="ammo-count"></strong></output>
         <output id="inventory-key" hidden>Ключ подобран</output>
-      </div>
-      <div class="direction-pad range-pad" aria-label="Игровые кнопки">
-        <button data-key="KeyW" aria-label="Вперёд">↑</button>
-        <button data-key="ArrowLeft" aria-label="Поворот влево">↶</button>
-        <button data-key="KeyS" aria-label="Назад">↓</button>
-        <button data-key="ArrowRight" aria-label="Поворот вправо">↷</button>
-        <button class="fire">Огонь</button>
-        <button class="weapon-action" data-action="reload">Зарядить</button>
-        <button class="weapon-action" data-action="switch">Сменить оружие</button>
+        <div class="touch-controls" role="group" aria-label="Сенсорное управление">
+          <div id="stick" aria-hidden="true" hidden><span></span></div>
+          <button id="touch-reload" type="button" aria-label="Перезарядить оружие"></button>
+          <button id="touch-switch" type="button" hidden>Сменить</button>
+          <button id="touch-fire" type="button" aria-label="Выстрел">
+            <svg viewBox="0 0 24 24" fill="none" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="#edaa62" d="M2 14h5v-3H4V8h5v2h2V3h3v5h3V6h4v3h-3v3h5v3h-6v2h3v3h-5v-2h-3v4H9v-6H2z"/>
+              <path fill="#fff0b6" d="M8 13h4v-3h2v3h3v2h-4v2h-2v-2H8z"/>
+            </svg>
+          </button>
+        </div>
       </div>
       </div>
       <section id="demo-ending" hidden aria-labelledby="ending-title">

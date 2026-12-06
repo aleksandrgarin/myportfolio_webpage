@@ -137,7 +137,8 @@ const width = screenCanvas.width, height = screenCanvas.height;
 const renderScale = width / 480;
 const roomWidth = 12, roomDepth = 9, focal = 308 * renderScale;
 const player = { x: 6, y: 12.5, angle: -Math.PI / 2 };
-const keys = new Set(), fingers = new Map(), marks = [];
+const keys = new Set(), marks = [];
+const touchLayout = window.matchMedia("(any-pointer: coarse)");
 let lastShot = -Infinity, walkPhase = 0;
 let sway = 0, eyeHeight = 1.5;
 pen.imageSmoothingEnabled = false;
@@ -723,7 +724,7 @@ function drawHud(now) {
   pen.font = "bold 8px monospace";
   const label = hasSaw ? "Бензопила" : weapon.name;
   const boxWidth = 64;
-  const top = height-29;
+  const top = touchLayout.matches ? 4 : height-29;
   pen.fillStyle = "#191917";
   pen.fillRect(4,top,boxWidth,25);
   pen.fillStyle = "#bd915c";
@@ -745,7 +746,7 @@ function drawHud(now) {
   }
   const blockedExit = nearFinalDoor() && arenaDemons.some(demon=>demon.hp>0);
   if (roomKey.collected && !unlocked) {
-    pen.drawImage(keyFrame.sprite,width-40,height-18,32,10);
+    pen.drawImage(keyFrame.sprite,width-40,touchLayout.matches ? 6 : height-18,32,10);
   }
   if ((hasSaw && cutAt === null) || blockedExit || (!unlocked && !roomKey.collected && nearExit())) {
     const keyLabel = hasSaw ? "Распилите цепь" : blockedExit ? "Избавьтесь от врагов" : "Требуется ключ";
@@ -787,9 +788,22 @@ screenCanvas.addEventListener("keydown", event => {
   if (event.code === "Digit2") equip(shotgun);
 });
 window.addEventListener("keyup", event => keys.delete(event.code));
-function release() { keys.clear(); fingers.clear(); }
+const stick = document.querySelector("#stick");
+const knob = stick.querySelector("span");
+const fireButton = document.querySelector("#touch-fire");
+const switchButton = document.querySelector("#touch-switch");
+let stickId = null, lookId = null, lookX = 0;
+let strafe = 0, forward = 0;
+function centerStick() {
+  stickId = null;
+  stick.hidden = true;
+  strafe = forward = 0;
+  knob.style.transform = "";
+}
+function release() { keys.clear(); centerStick(); lookId = null; }
 window.addEventListener("blur", release);
-screenCanvas.addEventListener("blur", release);
+window.addEventListener("resize", release);
+screenCanvas.addEventListener("blur", () => keys.clear());
 document.addEventListener("visibilitychange", release);
 function captureGameMouse(event) {
   const isMouse = event.pointerType === "mouse" ||
@@ -798,7 +812,7 @@ function captureGameMouse(event) {
 }
 
 screenCanvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
+  if (event.button !== 0 || event.pointerType === "touch") return;
   screenCanvas.focus({preventScroll:true});
   startMusic();
   shoot();
@@ -807,20 +821,63 @@ screenCanvas.addEventListener("pointerdown", event => {
 document.addEventListener("mousemove", event => {
   if (document.pointerLockElement === screenCanvas) player.angle += event.movementX * 0.0025;
 });
-for (const button of document.querySelectorAll(".range-pad button")) {
-  button.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    startMusic();
-    if (button.dataset.key) fingers.set(event.pointerId, button.dataset.key);
-    else if (button.dataset.action === "reload") startReload();
-    else if (button.dataset.action === "switch") equip(weapon === pistol ? shotgun : pistol);
-    else shoot();
+function moveStick(event) {
+  if (event.pointerId !== stickId) return;
+  const box = stick.getBoundingClientRect();
+  const radius = box.width * 0.30;
+  const x = (event.clientX - box.left - box.width/2) / radius;
+  const y = (event.clientY - box.top - box.height/2) / radius;
+  const length = Math.max(1, Math.hypot(x,y));
+  strafe = x / length;
+  forward = -y / length;
+  knob.style.transform = `translate(${strafe*radius}px, ${-forward*radius}px)`;
+}
+function placeStick(event, x, y) {
+  if (stickId !== null) return;
+  stickId = event.pointerId;
+  stick.style.left = x + "px";
+  stick.style.top = y + "px";
+  stick.hidden = false;
+  screenCanvas.setPointerCapture(stickId);
+}
+screenCanvas.addEventListener("pointermove", moveStick);
+for (const surface of [screenCanvas, fireButton]) {
+  surface.addEventListener("pointerdown", event => {
+    if (surface === screenCanvas) {
+      if (event.pointerType !== "touch") return;
+      const box = surface.getBoundingClientRect();
+      const x = event.clientX - box.left;
+      if (x < box.width/2) {
+        placeStick(event, x, event.clientY-box.top);
+        return;
+      }
+    } else {
+      if (event.button !== 0) return;
+      startMusic();
+      shoot();
+    }
+    if (lookId !== null) return;
+    lookId = event.pointerId;
+    lookX = event.clientX;
+    surface.setPointerCapture(lookId);
   });
+  surface.addEventListener("pointermove", event => {
+    if (event.pointerId !== lookId) return;
+    player.angle += (event.clientX-lookX) * Math.PI / (screenCanvas.clientWidth * 0.65);
+    lookX = event.clientX;
+  });
+}
+for (const surface of [screenCanvas, fireButton]) {
   for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
-    button.addEventListener(type, event => fingers.delete(event.pointerId));
+    surface.addEventListener(type, event => {
+      if (event.pointerId === stickId) centerStick();
+      if (event.pointerId === lookId) lookId = null;
+    });
   }
 }
+document.querySelector("#touch-reload").addEventListener("click", startReload);
+switchButton.addEventListener("click", () => equip(weapon === pistol ? shotgun : pistol));
+fireButton.addEventListener("click", event => { if (event.detail === 0) shoot(); });
 let previous = performance.now();
 const resultScreen = document.querySelector("#demo-ending");
 const gameScreen = document.querySelector("#game");
@@ -861,10 +918,9 @@ function frame(now) {
     demon.x = demon.center+Math.sin(demon.phase);
     demon.pose = Math.floor(demon.phase*5)%2;
   }
-  const held = new Set([...keys,...fingers.values()]);
-  player.angle += (held.has("ArrowRight") - held.has("ArrowLeft")) * dt * 2;
-  const f = held.has("KeyW") - held.has("KeyS");
-  const s = held.has("KeyD") - held.has("KeyA");
+  player.angle += (keys.has("ArrowRight") - keys.has("ArrowLeft")) * dt * 2;
+  const f = keys.has("KeyW") - keys.has("KeyS") + forward;
+  const s = keys.has("KeyD") - keys.has("KeyA") + strafe;
   const length = Math.hypot(f,s);
   const oldX = player.x, oldY = player.y;
   if (Math.abs(player.x-6)<1.1 && Math.abs(player.y-roomDepth)<1.2) openingDoor = true;
@@ -875,7 +931,7 @@ function frame(now) {
   }
   if (unlocked) exitDoor.from = Math.min(exitDoor.to,exitDoor.from+dt*2.7);
   if (length) {
-    const distance = dt * 5.4 / length;
+    const distance = dt * 5.4 / Math.max(1,length);
     const x = player.x + distance*(f*Math.cos(player.angle)-s*Math.sin(player.angle));
     const y = player.y + distance*(f*Math.sin(player.angle)+s*Math.cos(player.angle));
     if (canStand(x,player.y)) player.x = x;
@@ -887,10 +943,12 @@ function frame(now) {
   if (finalDoorOpening) finalDoor.from = Math.min(finalDoor.to,finalDoor.from+dt*2.7);
   if (!hasShotgun && unlocked && Math.hypot(player.x-shotgunPickup.x,player.y-shotgunPickup.y)<0.8) {
     hasShotgun = true;
+    switchButton.hidden = false;
     equip(shotgun);
   }
   if (!hasSaw && finalDoorOpening && Math.hypot(player.x-reward.x,player.y-reward.y)<0.75) {
     hasSaw = true;
+    switchButton.hidden = true;
     revSaw();
     reloadEnd = 0;
     weaponLabel.textContent = "Бензопила";
@@ -977,6 +1035,7 @@ function resetRun() {
   for (const gate of [door,exitDoor,finalDoor,grate]) gate.from = 5;
   cutAt = secretAt = null;
   hasShotgun = hasSaw = false;
+  switchButton.hidden = true;
   arenaEntered = finalDoorOpening = openingDoor = unlocked = roomKey.collected = false;
   document.querySelector("#inventory-key").hidden = true;
   weapon = pistol;
