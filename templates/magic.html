@@ -41,7 +41,7 @@
       {% for file in ['announcer_1stblood_01.mp3', 'announcer_kill_double_01.mp3', 'announcer_kill_triple_01.mp3', 'mega-kill.mp3', 'announcer_kill_monster_01_1.mp3', 'killing-spree.mp3'] %}
       <audio class="kill-announcement" preload="auto" src="{{ url_for('static', filename='assets/audio/' ~ file) }}"></audio>
       {% endfor %}
-      <audio id="range-music" loop preload="metadata" src="{{ url_for('static', filename='assets/audio/Mick Gordon - The Only Thing They Fear Is You ( DOOM Eternal OST High Quality 2020).mp3') }}"></audio>
+      <audio id="range-music" loop preload="metadata" src="{{ url_for('static', filename="assets/audio/At Doom's Gate.mp3") }}"></audio>
       <audio id="ending-music" preload="auto" src="{{ url_for('static', filename='assets/audio/hailrake-vi-ka1-mp3cut-1796561051700-lgf96-trimmed.mp3') }}"></audio>
       <audio id="pistol-shot" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-pistol.wav') }}"></audio>
       <audio id="enemy-hit" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-1-monster-down.mp3') }}"></audio>
@@ -68,7 +68,7 @@
       </div>
       </div>
       <section id="demo-ending" hidden aria-labelledby="ending-title">
-        <h1 id="ending-title" tabindex="-1"><span class="win-copy">Поздравляем{% if user.name %}, {{ user.name }}{% endif %}!</span><span class="loss-copy">Игра окончена</span></h1>
+        <h1 id="ending-title" tabindex="-1"><span class="win-copy">Поздравляю{% if user.name %}, {{ user.name }}{% endif %}!</span><span class="loss-copy">Игра окончена</span></h1>
         <p class="win-copy">Вы прошли демоверсию DOM.<br>Продолжение следует…</p>
         <p class="loss-copy">Патроны закончились.</p>
         <span id="secret-paw" role="img" aria-label="Найден тайник с барсом" title="Тайник с барсом" hidden>🐾</span>
