@@ -24,6 +24,12 @@ music.volume = gameVolume;
 pistolSound.volume = 0.55;
 const shotgunSound = document.querySelector("#shotgun-shot");
 shotgunSound.volume = 0.5;
+const sawSound = document.querySelector("#chainsaw-sound");
+sawSound.volume = 0.43;
+function revSaw() {
+  sawSound.currentTime = 0;
+  sawSound.play().catch(() => {});
+}
 const hitSound = document.querySelector("#enemy-hit");
 hitSound.volume = 0.4;
 const announcements = [...document.querySelectorAll(".kill-announcement")];
@@ -55,7 +61,7 @@ function bindAudioToggle(selector, tracks) {
   });
 }
 bindAudioToggle("#toggle-music", [music, endingMusic, menuMusic]);
-bindAudioToggle("#toggle-effects", [pistolSound, shotgunSound, hitSound, ...announcements]);
+bindAudioToggle("#toggle-effects", [pistolSound, shotgunSound, hitSound, sawSound, ...announcements]);
 
 const fullscreenButton = document.querySelector("#toggle-fullscreen");
 const gameShell = document.querySelector("#game-shell");
@@ -119,6 +125,7 @@ function startMusic() {
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
+    sawSound.pause();
     music.pause();
     menuMusic.pause();
   } else {
@@ -415,6 +422,7 @@ function ray(dx, dy) {
 function shoot() {
   const now = performance.now();
   if (hasSaw) {
+    revSaw();
     const hit = ray(Math.cos(player.angle),Math.sin(player.angle));
     if (cutAt === null && hit.wall === grate && hit.depth < 1.65 && Math.abs(hit.along-6)<0.6) cutAt = now;
     return;
@@ -463,14 +471,46 @@ function shoot() {
   showAmmo();
 }
 
+// First-person view: the bar points into the room, with the motor and grip up close.
+const heldSaw = makeSprite([
+  "        kk",
+  "       kssk",
+  "       ksak",
+  "       ksask",
+  "        ksakk",
+  "        ksask",
+  "        ksaask",
+  "         ksask",
+  "         ksaask",
+  "         ksaaskk",
+  "          ksaask",
+  "          ksaaskk",
+  "       kkkkkssask",
+  "      kllllkkssask",
+  "     klk   klkkask",
+  "     klk   klkksskk",
+  "    kggk  kkloooookk",
+  "   kgttgkkkoohhhhhoock",
+  "   kgttgkkoohhhooooocck",
+  "  kggtgkkooohhoocccoccck",
+  "  kgggkkcooohhooookkkkock",
+  " kggggkccooohhooookllkock",
+  " kgggkcccooohooocckkkkock",
+  "kgggkccccocccccccccccocck",
+  "gggkccckkkkkkccccccckggggk",
+  "ggkccckllllllkccccckgtttggk",
+  "gkccccckkkkkkcccccckgttggggk",
+  "kcccccccccccccccccckgggggggk"
+], {k:"#252629",s:"#81898b",a:"#dce1ce",l:"#656d68",o:"#b85825",h:"#ee9a48",c:"#793d29",g:"#583f35",t:"#a98163"});
+
 function drawWeapon(kick, now) {
   if (hasSaw) {
     const cutting = cutAt !== null && now-cutAt<540;
-    pen.save();
-    pen.translate(width/2+12,height+(cutting ? Math.sin(now/13)*2 : 0));
-    pen.rotate(-0.88);
-    pen.drawImage(sawFrame.sprite,-12,-12,56,19);
-    pen.restore();
+    const zoom = Math.max(1, Math.round(3*renderScale));
+    const vibration = !sawSound.paused || cutting ? Math.round(Math.sin(now/13)) : 0;
+    const x = Math.round(width/2 - 12*zoom + Math.sin(walkPhase)*2*sway) + vibration;
+    const y = height-heldSaw.sprite.height*zoom+2 + Math.round(sway*Math.cos(walkPhase)*2);
+    pen.drawImage(heldSaw.sprite,x,y,heldSaw.sprite.width*zoom,heldSaw.sprite.height*zoom);
     if (cutting) {
       pen.fillStyle = "#ffcf72";
       for (let i=0;i<10;i++) {
@@ -788,6 +828,7 @@ const menuScreen = document.querySelector("#title-screen");
 const gameView = document.querySelector(".game-view");
 function endGame(won) {
   release();
+  sawSound.pause();
   if (document.pointerLockElement === screenCanvas) document.exitPointerLock();
   music.pause();
   if (won) {
@@ -849,12 +890,14 @@ function frame(now) {
   }
   if (!hasSaw && finalDoorOpening && Math.hypot(player.x-reward.x,player.y-reward.y)<0.75) {
     hasSaw = true;
+    revSaw();
     reloadEnd = 0;
     weaponLabel.textContent = "Бензопила";
     ammoCount.textContent = "∞";
   }
   if (cutAt !== null && now-cutAt >= 540) grate.from = grate.to;
-  if (hasSaw && grate.from === grate.to && player.y < grate.at-0.24) {
+  const sunlight = hasSaw && grate.from === grate.to ? Math.max(0, Math.min(1, grate.at+0.25-player.y)) : 0;
+  if (sunlight >= 1) {
     endGame(true);
     return;
   }
@@ -868,6 +911,10 @@ function frame(now) {
   sway += (targetSway - sway) * (1 - Math.exp(-14 * dt));
   eyeHeight = 1.5 + 0.025 * sway * Math.sin(2 * walkPhase);
   draw(now);
+  if (sunlight > 0) {
+    pen.fillStyle = `rgba(255,255,255,${sunlight})`;
+    pen.fillRect(0,0,width,height);
+  }
   requestAnimationFrame(frame);
 }
 function beginGame(event) {
