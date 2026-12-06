@@ -47,7 +47,10 @@
       <audio id="enemy-hit" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-1-monster-down.mp3') }}"></audio>
       <audio id="shotgun-shot" preload="auto" src="{{ url_for('static', filename='assets/audio/8d82b5_doom_shotgun_firing_sound_effect.mp3') }}"></audio>
       <audio id="chainsaw-sound" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-chainsaw.wav') }}"></audio>
-      <div class="game-view" data-johnny="{{ url_for('static', filename='assets/dog.webp') }}">
+      <audio id="chainsaw-idle" loop preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-chainsawhold.wav') }}"></audio>
+      <audio id="pickup-sound" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-item-up.wav') }}"></audio>
+      <audio id="door-sound" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-door-open.wav') }}"></audio>
+      <div class="game-view" data-johnny="{{ url_for('static', filename='assets/Снежный барс мем.jpg') }}">
         <canvas id="range" width="320" height="180" tabindex="0" aria-label="DOM — игра от первого лица" aria-describedby="range-help"></canvas>
         <output id="ammo" aria-label="Оружие и патроны" aria-live="off"><span id="weapon-label"></span><strong id="ammo-count"></strong></output>
         <output id="inventory-key" hidden>Ключ подобран</output>
@@ -68,7 +71,7 @@
         <h1 id="ending-title" tabindex="-1"><span class="win-copy">Поздравляем{% if user.name %}, {{ user.name }}{% endif %}!</span><span class="loss-copy">Игра окончена</span></h1>
         <p class="win-copy">Вы прошли демоверсию DOM.<br>Продолжение следует…</p>
         <p class="loss-copy">Патроны закончились.</p>
-        <span id="secret-paw" role="img" aria-label="Найден тайник Джонни" title="Тайник Джонни" hidden>🐾</span>
+        <span id="secret-paw" role="img" aria-label="Найден тайник с барсом" title="Тайник с барсом" hidden>🐾</span>
         <div class="ending-actions">
           <button id="restart-game" class="nav-key" type="button">Начать заново</button>
           <button id="return-menu" class="nav-key" type="button">Главное меню</button>

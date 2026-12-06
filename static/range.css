@@ -14,9 +14,10 @@
 #demo-ending .loss-copy, #demo-ending[data-result="loss"] .win-copy { display: none; }
 #demo-ending[data-result="loss"] .loss-copy { display: inline; }
 @media (prefers-reduced-motion: no-preference) {
-  .game-view.key-flash::after {
+  .game-view.weapon-flash { --pickup-glow: white; }
+  .game-view:is(.key-flash, .weapon-flash)::after {
     content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-    background: radial-gradient(ellipse, transparent 20%, #f8c569);
+    background: radial-gradient(ellipse, transparent 20%, var(--pickup-glow, #f8c569));
     animation: key-glow 520ms ease-in-out;
   }
   @keyframes key-glow { 30% { opacity: .28; } }

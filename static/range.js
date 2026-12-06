@@ -26,10 +26,22 @@ const shotgunSound = document.querySelector("#shotgun-shot");
 shotgunSound.volume = 0.5;
 const sawSound = document.querySelector("#chainsaw-sound");
 sawSound.volume = 0.43;
-function revSaw() {
-  sawSound.currentTime = 0;
-  sawSound.play().catch(() => {});
+const sawIdle = document.querySelector("#chainsaw-idle");
+const pickupSound = document.querySelector("#pickup-sound");
+const doorSound = document.querySelector("#door-sound");
+sawIdle.volume = 0.21;
+pickupSound.volume = 0.48;
+doorSound.volume = 0.42;
+function playEffect(track) {
+  track.currentTime = 0;
+  track.play().catch(() => {});
 }
+function idleSaw() {
+  if (hasSaw && !gameScreen.hidden && !document.hidden && sawSound.paused) {
+    sawIdle.play().catch(() => {});
+  }
+}
+sawSound.addEventListener("ended", idleSaw);
 const hitSound = document.querySelector("#enemy-hit");
 hitSound.volume = 0.4;
 const announcements = [...document.querySelectorAll(".kill-announcement")];
@@ -61,7 +73,7 @@ function bindAudioToggle(selector, tracks) {
   });
 }
 bindAudioToggle("#toggle-music", [music, endingMusic, menuMusic]);
-bindAudioToggle("#toggle-effects", [pistolSound, shotgunSound, hitSound, sawSound, ...announcements]);
+bindAudioToggle("#toggle-effects", [pistolSound, shotgunSound, hitSound, sawSound, sawIdle, pickupSound, doorSound, ...announcements]);
 
 const fullscreenButton = document.querySelector("#toggle-fullscreen");
 const gameShell = document.querySelector("#game-shell");
@@ -126,9 +138,11 @@ function startMusic() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     sawSound.pause();
+    sawIdle.pause();
     music.pause();
     menuMusic.pause();
   } else {
+    idleSaw();
     startMenuMusic();
   }
 });
@@ -423,7 +437,8 @@ function ray(dx, dy) {
 function shoot() {
   const now = performance.now();
   if (hasSaw) {
-    revSaw();
+    sawIdle.pause();
+    playEffect(sawSound);
     const hit = ray(Math.cos(player.angle),Math.sin(player.angle));
     if (cutAt === null && hit.wall === grate && hit.depth < 1.65 && Math.abs(hit.along-6)<0.6) cutAt = now;
     return;
@@ -594,13 +609,10 @@ const photoPanel = makePanel();
 const photoBase = makePanel();
 const back = photoBase.getContext("2d");
 back.fillStyle = "#e3d8bb";
-back.fillRect(17,35,62,81);
+back.fillRect(19,35,58,71);
 const photo = new Image();
 photo.onload = () => {
-  back.drawImage(photo,20,38,56,64);
-  back.fillStyle="#38322c";
-  back.font="bold 9px monospace";
-  back.fillText("Джонни",28,112);
+  back.drawImage(photo,22,38,52,65);
 };
 photo.src = document.querySelector(".game-view").dataset.johnny;
 function drawPanels(now) {
@@ -883,9 +895,16 @@ const resultScreen = document.querySelector("#demo-ending");
 const gameScreen = document.querySelector("#game");
 const menuScreen = document.querySelector("#title-screen");
 const gameView = document.querySelector(".game-view");
+function pickup(flashClass) {
+  playEffect(pickupSound);
+  gameView.classList.remove("key-flash", "weapon-flash");
+  void gameView.offsetWidth; // Restart the glow even for consecutive weapon pickups.
+  gameView.classList.add(flashClass);
+}
 function endGame(won) {
   release();
   sawSound.pause();
+  sawIdle.pause();
   if (document.pointerLockElement === screenCanvas) document.exitPointerLock();
   music.pause();
   if (won) {
@@ -923,10 +942,14 @@ function frame(now) {
   const s = keys.has("KeyD") - keys.has("KeyA") + strafe;
   const length = Math.hypot(f,s);
   const oldX = player.x, oldY = player.y;
-  if (Math.abs(player.x-6)<1.1 && Math.abs(player.y-roomDepth)<1.2) openingDoor = true;
+  if (!openingDoor && Math.abs(player.x-6)<1.1 && Math.abs(player.y-roomDepth)<1.2) {
+    openingDoor = true;
+    playEffect(doorSound);
+  }
   if (openingDoor) door.from = Math.min(door.to,door.from+dt*2.7);
   if (!unlocked && roomKey.collected && nearExit()) {
     unlocked = true;
+    playEffect(doorSound);
     document.querySelector("#inventory-key").hidden = true;
   }
   if (unlocked) exitDoor.from = Math.min(exitDoor.to,exitDoor.from+dt*2.7);
@@ -939,17 +962,22 @@ function frame(now) {
   }
   const travel = Math.hypot(player.x-oldX, player.y-oldY);
   if (!arenaEntered && player.y < -1.5) enterArena();
-  if (nearFinalDoor() && arenaEntered && arenaDemons.every(demon=>demon.hp===0)) finalDoorOpening = true;
+  if (!finalDoorOpening && nearFinalDoor() && arenaEntered && arenaDemons.every(demon=>demon.hp===0)) {
+    finalDoorOpening = true;
+    playEffect(doorSound);
+  }
   if (finalDoorOpening) finalDoor.from = Math.min(finalDoor.to,finalDoor.from+dt*2.7);
   if (!hasShotgun && unlocked && Math.hypot(player.x-shotgunPickup.x,player.y-shotgunPickup.y)<0.8) {
     hasShotgun = true;
+    pickup("weapon-flash");
     switchButton.hidden = false;
     equip(shotgun);
   }
   if (!hasSaw && finalDoorOpening && Math.hypot(player.x-reward.x,player.y-reward.y)<0.75) {
     hasSaw = true;
     switchButton.hidden = true;
-    revSaw();
+    pickup("weapon-flash");
+    idleSaw();
     reloadEnd = 0;
     weaponLabel.textContent = "Бензопила";
     ammoCount.textContent = "∞";
@@ -962,7 +990,7 @@ function frame(now) {
   }
   if (!roomKey.collected && Math.hypot(player.x-roomKey.x,player.y-roomKey.y)<0.65) {
     roomKey.collected = true;
-    gameView.classList.add("key-flash");
+    pickup("key-flash");
     document.querySelector("#inventory-key").hidden = false;
   }
   walkPhase += travel * 1.65;
@@ -1025,7 +1053,7 @@ function resetRun() {
   endingMusic.pause();
   musicFadeStart = null;
   music.volume = gameVolume;
-  gameView.classList.remove("key-flash");
+  gameView.classList.remove("key-flash", "weapon-flash");
   music.currentTime = 0;
   currentAnnouncement?.pause();
   killCount = 0;
