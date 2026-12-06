@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 140">
+  <defs>
+    <linearGradient id="iron" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff0b9"/>
+      <stop offset=".23" stop-color="#cabba1"/>
+      <stop offset=".47" stop-color="#77817e"/>
+      <stop offset=".49" stop-color="#fed092"/>
+      <stop offset=".74" stop-color="#ce8854"/>
+      <stop offset="1" stop-color="#9c5235"/>
+    </linearGradient>
+    <path id="letters" fill-rule="evenodd" d="M12 12h92l29 28v49l-30 29H12V75h24V58H12zm33 26v54h45l13-13V51L90 38z
+      M165 12h86l16 16v74l-17 16h-85l-16-16V28zm23 26-8 8v38l8 8h40l8-8V46l-8-8z
+      M284 118V12h32l42 48 42-48h32v106h-32V58l-42 45-42-45v60z"/>
+  </defs>
+  <use href="#letters" transform="translate(0 9)" fill="#482c24" stroke="#1b1516" stroke-width="4"/>
+  <use href="#letters" fill="url(#iron)" stroke="#d7b78e" stroke-width="1.5"/>
+  <g fill="#4a4240"><circle cx="23" cy="24" r="3"/><circle cx="158" cy="35" r="3"/><circle cx="297" cy="105" r="3"/><circle cx="419" cy="105" r="3"/></g>
+</svg>

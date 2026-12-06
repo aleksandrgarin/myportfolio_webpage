@@ -1,23 +1,84 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Секрет — Александр Гарин</title>
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/favicon.svg') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DOM</title>
+    <link rel="icon" href="{{ url_for('static', filename='assets/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='range.css') }}">
+    <script defer src="{{ url_for('static', filename='range.js') }}"></script>
   </head>
   <body>
-    <main class="auth-page">
-      <div class="auth-card">
-        <h1>Привет, {{ user.name }}!</h1>
-        <p>Эта часть сайта ещё в работе.</p>
-        <a class="auth-back" href="{{ url_for('home') }}">Вернуться в портфолио</a>
-        <form action="{{ url_for('logout') }}" method="post">
-          <input type="hidden" name="token" value="{{ session['logout_token'] }}" />
-          <button class="auth-logout" type="submit">Выйти из аккаунта на сайте</button>
-        </form>
+    <header>
+      <a class="nav-key" href="{{ url_for('home') }}">← В портфолио</a>
+      <form action="{{ url_for('logout') }}" method="post">
+        <input type="hidden" name="token" value="{{ session['logout_token'] }}">
+        <button class="nav-key nav-logout" type="submit">Выйти из аккаунта</button>
+      </form>
+    </header>
+    <main id="game-shell">
+      <section id="title-screen" aria-label="Главное меню">
+        <audio id="menu-music" loop preload="metadata" src="{{ url_for('static', filename='assets/audio/doom-eternal-main-menu-theme-1796561941531-rkyl2-trimmed.mp3') }}"></audio>
+        <div class="game-settings" role="group" aria-label="Настройки игры">
+          <button id="toggle-music" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-3v11M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/></svg>
+            <span>Музыка</span>
+          </button>
+          <button id="toggle-effects" type="button" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+            <span>Звуки</span>
+          </button>
+          <button id="toggle-fullscreen" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+            <span>Во весь экран</span>
+          </button>
+        </div>
+        <h1><img src="{{ url_for('static', filename='assets/dom-logo.svg') }}" width="450" height="140" alt="DOM"></h1>
+        <button id="start-game" type="button">Начать игру</button>
+      </section>
+      <div id="game" hidden>
+      {% for file in ['announcer_1stblood_01.mp3', 'announcer_kill_double_01.mp3', 'announcer_kill_triple_01.mp3', 'mega-kill.mp3', 'announcer_kill_monster_01_1.mp3', 'killing-spree.mp3'] %}
+      <audio class="kill-announcement" preload="auto" src="{{ url_for('static', filename='assets/audio/' ~ file) }}"></audio>
+      {% endfor %}
+      <audio id="range-music" loop preload="metadata" src="{{ url_for('static', filename='assets/audio/Mick Gordon - The Only Thing They Fear Is You ( DOOM Eternal OST High Quality 2020).mp3') }}"></audio>
+      <audio id="ending-music" preload="auto" src="{{ url_for('static', filename='assets/audio/hailrake-vi-ka1-mp3cut-1796561051700-lgf96-trimmed.mp3') }}"></audio>
+      <audio id="pistol-shot" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-sound-fx-pistol.wav') }}"></audio>
+      <audio id="enemy-hit" preload="auto" src="{{ url_for('static', filename='assets/audio/doom-1-monster-down.mp3') }}"></audio>
+      <audio id="shotgun-shot" preload="auto" src="{{ url_for('static', filename='assets/audio/8d82b5_doom_shotgun_firing_sound_effect.mp3') }}"></audio>
+      <div class="game-view" data-johnny="{{ url_for('static', filename='assets/dog.webp') }}">
+        <canvas id="range" width="320" height="180" tabindex="0" aria-label="DOM — игра от первого лица" aria-describedby="range-help"></canvas>
+        <output id="ammo" aria-label="Оружие и патроны" aria-live="off"><span id="weapon-label"></span><strong id="ammo-count"></strong></output>
+        <output id="inventory-key" hidden>Ключ подобран</output>
       </div>
+      <div class="direction-pad range-pad" aria-label="Игровые кнопки">
+        <button data-key="KeyW" aria-label="Вперёд">↑</button>
+        <button data-key="ArrowLeft" aria-label="Поворот влево">↶</button>
+        <button data-key="KeyS" aria-label="Назад">↓</button>
+        <button data-key="ArrowRight" aria-label="Поворот вправо">↷</button>
+        <button class="fire">Огонь</button>
+        <button class="weapon-action" data-action="reload">Зарядить</button>
+        <button class="weapon-action" data-action="switch">Сменить оружие</button>
+      </div>
+      </div>
+      <section id="demo-ending" hidden aria-labelledby="ending-title">
+        <h1 id="ending-title" tabindex="-1"><span class="win-copy">Поздравляем{% if user.name %}, {{ user.name }}{% endif %}!</span><span class="loss-copy">Игра окончена</span></h1>
+        <p class="win-copy">Вы прошли демоверсию DOM.<br>Продолжение следует…</p>
+        <p class="loss-copy">Патроны закончились.</p>
+        <span id="secret-paw" role="img" aria-label="Найден тайник Джонни" title="Тайник Джонни" hidden>🐾</span>
+        <div class="ending-actions">
+          <button id="restart-game" class="nav-key" type="button">Начать заново</button>
+          <button id="return-menu" class="nav-key" type="button">Главное меню</button>
+        </div>
+      </section>
+      <div id="range-help">
+        <div><span class="wasd"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Передвижение</span></div>
+        <div><span><kbd>←</kbd> <kbd>→</kbd></span><span class="mouse-icon" role="img" aria-label="Движение мышью"></span><span>Обзор</span></div>
+        <div><kbd class="spacebar">Пробел</kbd><span class="mouse-icon mouse-left" role="img" aria-label="Левая кнопка мыши"></span><span>Выстрел</span></div>
+        <div><kbd>R</kbd><span>Перезарядка</span></div>
+        <div><span><kbd>1</kbd> <kbd>2</kbd></span><span>Оружие</span></div>
+        <div><kbd>Esc</kbd><span>Освободить мышь</span></div>
+      </div>
+      <noscript>Для игры включите JavaScript.</noscript>
     </main>
   </body>
 </html>
