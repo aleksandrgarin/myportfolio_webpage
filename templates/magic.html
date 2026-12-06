@@ -10,7 +10,7 @@
   </head>
   <body>
     <header>
-      <a class="nav-key" href="{{ url_for('home') }}">← В портфолио</a>
+      <a class="nav-key" href="{{ url_for('home') }}">← Назад</a>
       <form action="{{ url_for('logout') }}" method="post">
         <input type="hidden" name="token" value="{{ session['logout_token'] }}">
         <button class="nav-key nav-logout" type="submit">Выйти из аккаунта</button>

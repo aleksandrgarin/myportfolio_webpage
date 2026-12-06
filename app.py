@@ -69,6 +69,7 @@ def yandex_login():
         "client_id": app.config["YANDEX_CLIENT_ID"],
         "redirect_uri": app.config["YANDEX_REDIRECT_URI"],
         "scope": "login:info",
+        "force_confirm": "yes",
         "state": state,
         "code_challenge": challenge,
         "code_challenge_method": "S256",
@@ -146,4 +147,4 @@ def logout():
     ) or not token:
         abort(400)
     session.clear()
-    return redirect(url_for("home"))
+    return redirect(url_for("yandex_login"), code=303)

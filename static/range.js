@@ -852,6 +852,7 @@ function frame(now) {
     return;
   }
   finishReload(now);
+  if (!hasSaw && weapon.loaded === 0 && weapon.reserve > 0 && !reloadEnd) startReload();
   const dt = Math.min(0.05, (now-previous)/1000);
   previous = now;
   for (const demon of demons) {
